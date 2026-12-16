@@ -6,7 +6,8 @@ const ny = (tag, klass = "", ...barn) => { const e = document.createElement(tag)
 function startaMeny() {
   const rum = $("[data-bok]"), bok = $(".bok"), lista = $("[data-lista-vy]"), flikar = $$("[role=tab]"), vegan = $("[data-vegan-val]"), lage = $("[data-lage]");
   const namn = Object.fromEntries(flikar.map((f) => [f.getAttribute("aria-controls"), f.textContent]));
-  let sidor = [], blad = [], vant = 0, enkel = false, somBok = false, rord = false, kap = "kvall";
+  let sidor = [], blad = [], vant = 0, enkel = false, somBok = false, rord = false, kap = flikar[0].getAttribute("aria-controls");
+  const T = { sv: ["Som bok", "Som lista", (a, b) => `Sida ${a} av ${b}`], en: ["As a book", "As a list", (a, b) => `Page ${a} of ${b}`], zh: ["书本显示", "列表显示", (a, b) => `第 ${a} 页，共 ${b} 页`] }[document.documentElement.lang.slice(0, 2)];
 
   /* ---- Sidorna i den bok som är öppen ---- */
   const bildsida = (e) => { const u = $(".uppdukas", e); if (u) return ny("div", "sida platt uppdukad", ny("div", "ram"), ny("div", "dukning", u.content.cloneNode(true))); const s = ny("div", "sida platt", bild(e)); if (e.dataset.text) s.append(ny("p", "", e.dataset.text)); s.append(ny("div", "ram")); return s; };
@@ -115,7 +116,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     bok.style.setProperty("--tjock", "6px");
     $(".kant.v").style.setProperty("--tjock", 2 + Math.round((8 * vant) / blad.length) + "px"); $(".kant.h").style.setProperty("--tjock", 2 + Math.round((8 * (blad.length - vant)) / blad.length) + "px");
     const nr = syns.map((s) => sidor.indexOf(s)).filter((n) => n > 0 && n < sidor.length - 1);
-    $(".sidnr").textContent = nr.length ? `Sida ${nr.join("–")} av ${sidor.length - 2}` : namn[kap];
+    $(".sidnr").textContent = nr.length ? T[2](nr.join("–"), sidor.length - 2) : namn[kap];
   }
   function ga(till, anvandare) { if (anvandare) rord = true; const n = Math.max(0, Math.min(sist(), till)); if (n === vant) return; const f = vant; vant = n; lagg(f); }
 
@@ -147,7 +148,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     vy = nyVy; kap = nyttKap; somBok = vy === "bok";
     hylla.hidden = vy !== "hylla"; rum.hidden = !somBok; lista.hidden = vy !== "lista";
     $(".flikar").hidden = vy === "hylla"; tillHylla.hidden = vy === "hylla"; vegan.closest("label").hidden = vy === "hylla" || !harVegan();
-    lage.textContent = vy === "lista" ? "Som bok" : "Som lista";
+    lage.textContent = vy === "lista" ? T[0] : T[1];
     flikar.forEach((f) => { const pa = f.getAttribute("aria-controls") === kap; f.setAttribute("aria-selected", pa); f.tabIndex = pa ? 0 : -1; });
     if (somBok) bygg(false);
     if (vy === "lista") {
