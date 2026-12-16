@@ -46,9 +46,9 @@ function rita(vecka, special) {
   const nu = stockholm(), helg = { ...HELG, ...special };
   const rader = [];
   vecka.forEach((t, d) => { const s = t.map(span).join("|"), f = rader.at(-1); f && f.s === s ? f.till = d : rader.push({ fran: d, till: d, s }); });
-  const dl = (par) => { const l = el("dl"); par.forEach(([a, b]) => { const dd = el("dd"); b.split("|").forEach((x, i) => dd.append(...(i ? [el("br")] : []), x || T.stangt)); l.append(el("div", el("dt", a), dd)); }); return l; };
+  const dl = (par) => { const l = el("dl"); par.forEach(([a, b]) => { const dd = el("dd"); b.split("|").forEach((x) => dd.append(el("span", x || T.stangt), " ")); l.append(el("div", el("dt", a), dd)); }); return l; };
   const kommande = Object.entries(helg).filter(([d]) => d >= nu.datum && new Date(d) - new Date(nu.datum) < 30 * 864e5).sort().map(([, [n, a, b]]) => [T.helg?.[n] ?? n, a ? span([a, b]) : ""]);
-  $$("[data-tider]").forEach((e) => e.replaceChildren(dl(rader.map((r) => [r.fran === r.till ? T.dagar[r.fran] : `${T.dagar[r.fran]}–${SPR === "sv" ? T.dagar[r.till].toLowerCase() : T.dagar[r.till]}`, r.s])), ...(kommande.length ? [el("h3", T.jul), dl(kommande)] : [])));
+  $$("[data-tider]").forEach((e) => e.replaceChildren(dl(rader.map((r) => [r.fran === r.till ? T.dagar[r.fran] : `${T.dagar[r.fran]}–${SPR === "sv" ? T.dagar[r.till].toLowerCase() : T.dagar[r.till]}`.replace(/(\w{3})\w+day\b|(\w{3})day\b/g, (x, a, c) => SPR === "en" ? a ?? c : x), r.s])), ...(kommande.length ? [el("div", el("h3", T.jul), dl(kommande))] : [])));
   const i = $("[data-idag]"); if (!i) return;
   const h = helg[nu.datum], idag = h ? (h[1] ? [[h[1], h[2]]] : []) : vecka[nu.dag];
   const kvar = idag.filter(([, b]) => b.slice(0, 5) > nu.tid), delar = [];
