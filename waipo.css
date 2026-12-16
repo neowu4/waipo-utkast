@@ -223,3 +223,7 @@ html[lang^=zh] .sida .rad h4{font-size:19px}
 .hitta .tider dl{margin:0}.hitta .tider dl div{padding:6px 0;font-size:16px;line-height:1.35}.hitta .tider dd{display:flex;gap:18px}.hitta .tider dl div:last-child{border-bottom:0}
 @media (max-width:1180px){.hitta{grid-template-columns:1fr 1fr;grid-template-rows:auto;row-gap:0}.hitta>div:first-child{grid-column:1/-1;grid-row:auto;margin-bottom:32px}.hitta>div>h2,.hitta .tider>dl{grid-column:1}.hitta .tider>div{grid-column:2;grid-row:2/4}}
 @media (max-width:900px){.hitta{grid-template-columns:minmax(0,1fr)}.hitta .tider>div{grid-column:1;grid-row:auto;margin-top:28px}.fot-in{grid-template-columns:1fr 1fr;gap:22px 34px}}
+
+/* Sociala medier i sidfoten */
+.socialt{display:flex;gap:6px;align-items:flex-start;justify-content:flex-end;margin:-4px -11px 0 0}.fot .socialt a{display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--vit)}.socialt svg{width:22px;height:22px;fill:currentColor}.fot .socialt a:hover{color:var(--guld2)}
+@media (max-width:900px){.socialt{grid-column:1/-1;justify-content:flex-start;margin:0 0 0 -11px}}
