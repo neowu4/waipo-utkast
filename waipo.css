@@ -227,3 +227,6 @@ html[lang^=zh] .sida .rad h4{font-size:19px}
 /* Sociala medier i sidfoten */
 .socialt{display:flex;gap:6px;align-items:flex-start;justify-content:flex-end;margin:-4px -11px 0 0}.fot .socialt a{display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--vit)}.socialt svg{width:22px;height:22px;fill:currentColor}.fot .socialt a:hover{color:var(--guld2)}
 @media (max-width:900px){.socialt{grid-column:1/-1;justify-content:flex-start;margin:0 0 0 -11px}}
+
+/* Boka bord på startbilden */
+.hero-text .knapp{margin-top:30px;padding:17px 34px 18px;font-size:clamp(18px,1.3vw,20px)}
