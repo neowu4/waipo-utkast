@@ -2,7 +2,7 @@
 [hidden]{display:none!important}
 *{box-sizing:border-box;margin:0}
 html{background:var(--lack);color:var(--vit);scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:90px}
-body{font:400 clamp(17px,1.2vw,19px)/1.6 Jost,"Century Gothic",Futura,sans-serif;overflow-x:clip}
+body{font:400 clamp(17px,1.2vw,19px)/1.6 Raleway,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 img,svg{display:block;max-width:100%}img{height:auto}
 a{color:inherit}h1,h2,h3,h4{font-weight:300;line-height:1.08;text-wrap:balance}
 h1{font-size:clamp(46px,7.4vw,118px);letter-spacing:-.025em;line-height:.98}
@@ -64,7 +64,7 @@ p{text-wrap:pretty}ul,ol{list-style:none;padding:0}figure{margin:0}
 .jul{display:grid;grid-template-columns:1.2fr 1.3fr auto;gap:20px clamp(28px,5vw,80px);align-items:baseline;padding:clamp(56px,7vw,100px) var(--sida)}
 .hitta{display:grid;grid-template-columns:1fr 1fr;gap:56px clamp(28px,6vw,110px);padding:var(--luft) var(--sida)}
 .hitta h2{margin-bottom:26px}.hitta p{max-width:26em}.hitta p+p{margin-top:12px}
-.tider dl div{display:flex;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1px solid var(--linje)}.tider dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}.tider h3{font-size:22px;margin:34px 0 8px}
+.tider dl div{display:flex;justify-content:space-between;gap:24px;padding:13px 0;border-bottom:1px solid var(--linje)}.tider dd{margin:0;text-align:right;font-variant-numeric:lining-nums tabular-nums}.tider h3{font-size:22px;margin:34px 0 8px}
 .fot{position:relative}.fot-in{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:34px;padding:40px var(--sida);border-top:1px solid var(--linje)}.fot-stor{font-size:clamp(24px,2.4vw,36px);font-weight:300;line-height:1.2}.fot a{display:inline-block;padding:5px 0;text-underline-offset:5px;text-decoration-color:var(--linje)}
 .fot .vagg{position:static;height:100px}
 
@@ -75,7 +75,7 @@ p{text-wrap:pretty}ul,ol{list-style:none;padding:0}figure{margin:0}
 .menyval{display:grid;grid-template-columns:repeat(3,1fr);gap:28px clamp(24px,4vw,64px);margin:44px 0 10px;padding:34px clamp(22px,3vw,44px);background:var(--lack2)}.menyval h3{font-size:25px;margin-bottom:10px}.menyval p{color:#d3cfc6}
 .grupp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.1fr);gap:26px clamp(28px,6vw,110px);padding:clamp(54px,6vw,92px) 0;border-bottom:1px solid var(--linje)}
 .grupp header{position:sticky;top:120px;align-self:start}.grupp h3{font-size:clamp(30px,3vw,46px)}.grupp header span{display:block;margin-top:12px;color:var(--guld);font-size:24px;letter-spacing:.12em}.grupp header p{margin-top:12px;color:var(--vit2);max-width:20em}
-.grupp li{padding:0 0 26px}.rad{display:flex;justify-content:space-between;align-items:baseline;gap:24px}.rad h4{font-size:clamp(20px,1.6vw,24px);font-weight:400;line-height:1.25}.rad small{margin-left:8px;font-size:15px;color:#a9bf86}.rad span{white-space:nowrap;font-variant-numeric:tabular-nums}.grupp li p{max-width:34em;margin-top:3px;color:var(--vit2)}
+.grupp li{padding:0 0 26px}.rad{display:flex;justify-content:space-between;align-items:baseline;gap:24px}.rad h4{font-size:clamp(20px,1.6vw,24px);font-weight:400;line-height:1.25}.rad small{margin-left:8px;font-size:15px;color:#a9bf86}.rad span{white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}.grupp li p{max-width:34em;margin-top:3px;color:var(--vit2)}
 .allergi{padding:20px var(--sida) 90px}
 
 /* Menyböckerna */
@@ -204,8 +204,8 @@ p{text-wrap:pretty}ul,ol{list-style:none;padding:0}figure{margin:0}
 /* Språkval */
 .sprak{display:flex;gap:14px;margin-left:8px;padding-left:26px;border-left:1px solid var(--linje)}.sprak a{color:var(--vit2)}.sprak a[aria-current]{color:var(--vit);border-bottom:1px solid var(--guld)}
 /* Kinesiska: egna typsnitt, och tecknen bredvid rubrikerna behövs inte när rubriken redan är på kinesiska */
-html[lang^=zh] body{font-family:Jost,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-break:strict}
-html[lang^=zh] :is(h1,h2,h3,.titel,.fot-stor){font-family:Jost,"Noto Serif SC",serif;font-weight:500;letter-spacing:.02em;line-height:1.25}
+html[lang^=zh] body{font-family:Raleway,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-break:strict}
+html[lang^=zh] :is(h1,h2,h3,.titel,.fot-stor){font-family:"Unica One","Noto Serif SC",serif;font-weight:500;letter-spacing:.02em;line-height:1.25}
 html[lang^=zh] h1{font-size:clamp(42px,6vw,92px)}
 html[lang^=zh] :is(.huvud>span,.grupp header>span){display:none}
 html[lang^=zh] .titel{clip-path:inset(50%);background:none}
@@ -230,3 +230,20 @@ html[lang^=zh] .sida .rad h4{font-size:19px}
 
 /* Boka bord på startbilden */
 .hero-text .knapp{margin-top:30px;padding:17px 34px 18px;font-size:clamp(18px,1.3vw,20px)}
+
+/* Typsnitten från waipo.se: Unica One i rubriker och rätternas namn, Raleway i resten.
+   Unica One finns bara i en vikt och är smalt, så rubrikerna är större än de var i Jost. */
+body{font-variant-numeric:lining-nums}
+html:not([lang^=zh]) :is(h1,h2,h3,h4,.titel,.fot-stor,.av-text li,.jullista dt),html[lang^=zh] .rad h4{font-family:"Unica One","Noto Serif SC",sans-serif}
+h1,h2,h3,h4,.titel,.fot-stor,.av-text li,.jullista dt,.sida .rad h4{font-weight:400;letter-spacing:.005em}
+.av-text li i{font-family:Raleway,sans-serif;letter-spacing:0}
+.lankar a,.topp>.knapp{font-weight:600;font-size:15px;text-transform:uppercase}
+.knapp{font-weight:600}.pris,.nar{font-weight:500}.rad span,.sida .rad span{font-weight:600}
+h1{font-size:clamp(52px,8.4vw,134px);line-height:.94}
+h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
+.rad h4{font-size:clamp(23px,1.8vw,27px)}.sida .rad h4{font-size:21px;line-height:1.15}
+.sida li p{font-size:15px}.titel{font-size:17cqw}
+@media (max-width:900px){.lankar a{font-size:26px}.lankar .sprak a{font-size:18px}}
+/* Riktigt små telefoner */
+@media (max-width:380px){.sida .rad h4{font-size:18px;min-width:0;overflow-wrap:anywhere}.sida .rad span{font-size:15px}.sida .rad::before{min-width:8px;margin:0 5px}.sida li p{font-size:14px}.sida .menyval{gap:18px}.sida .menyval p{font-size:15px;line-height:1.35}.sida .menyval div+div{padding-top:18px}.inne{inset:26px 22px 30px}.start .hemma .lodratt{display:none}h2{font-size:34px}}
+@media (max-width:900px){h1{font-size:min(12.2vw,76px);line-height:1}.lage{gap:2px 16px;font-size:15px}.lage .veganval{gap:8px}}
