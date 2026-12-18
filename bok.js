@@ -121,6 +121,13 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
   const lutning = (b, i, v) => { b.style.transform = latt ? `rotateY(${v}deg)` : `translateZ(${(i < vant ? i : blad.length - i) * 0.4}px) rotateY(${v}deg)`; };
   // Den lätta boken ligger platt, så ordningen mellan bladen sätts med z-index. Bladet som vänds ligger överst tills det landat.
   const lager = (i) => String(i < vant ? i + 1 : blad.length - i + 1);
+  // Blad som är i rörelse ligger över alla andra, det senast startade överst, tills de landat.
+  const rorlig = new Set(); let senast = 1000;
+  const lyft = (b, i) => { rorlig.add(i); b.style.display = ""; b.style.willChange = "transform"; b.style.zIndex = String(++senast); clearTimeout(b.klocka); b.klocka = setTimeout(() => landat(b, i), 1600); };
+  function landat(b, i) {
+    clearTimeout(b.klocka); rorlig.delete(i); b.style.transitionDuration = b.style.transitionTimingFunction = "";
+    b.style.zIndex = lager(i); if (Math.abs(i - vant) > 2) b.style.display = "none"; if (Math.abs(i - vant) > 1) b.style.willChange = "";
+  }
 
   function lagg(fran = vant) {
     if (rulla) {
@@ -136,10 +143,10 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
       if (latt) {
         // Två blad åt varje håll finns färdigritade, så att nästa sida aldrig behöver ritas just när den ska visas.
         const nara = Math.abs(i - vant);
-        b.style.display = flyttas || nara < 3 ? "" : "none"; b.style.zIndex = flyttas ? "999" : lager(i);
-        b.style.willChange = flyttas || nara < 2 ? "transform" : "";
+        if (flyttas) lyft(b, i);
+        else if (!rorlig.has(i)) { b.style.display = nara < 3 ? "" : "none"; b.style.zIndex = lager(i); b.style.willChange = nara < 2 ? "transform" : ""; }
         if (nara < 4) $$("img", b).forEach((x) => x.decode?.().catch(() => {}));
-        b.ontransitionend = (e) => { if (e.target !== b || e.propertyName !== "transform") return; b.style.zIndex = lager(i); if (Math.abs(i - vant) > 2) b.style.display = "none"; };
+        b.ontransitionend = (e) => { if (e.target === b && e.propertyName === "transform") landat(b, i); };
       }
       else b.style.visibility = flyttas || Math.abs(i - vant) < 3 ? "" : "hidden";
     });
@@ -161,17 +168,32 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
   $("[data-fram]").onclick = () => ga(vant + 1, true);
   addEventListener("keydown", (e) => { if (!somBok || e.target.closest("input,[role=tab]")) return; if (e.key === "ArrowRight") ga(vant + 1, true); if (e.key === "ArrowLeft") ga(vant - 1, true); });
 
-  // På pekskärm följer bladet fingret.
+  // På pekskärm följer bladet fingret. Bladet låses vid första rörelsen, och ett snabbt svep räcker för att vända.
   let drag = null;
-  bok.addEventListener("touchstart", (e) => { if (!rulla && e.touches.length === 1) drag = { x: e.touches[0].clientX, dx: 0 }; }, { passive: true });
+  const vinkel = (d, del) => d.fram ? -180 * del : -180 + 180 * del;
+  bok.addEventListener("touchstart", (e) => { if (!rulla && e.touches.length === 1) drag = { x: e.touches[0].clientX, dx: 0, t: performance.now(), px: 0, pt: performance.now(), i: null, del: 0 }; }, { passive: true });
   bok.addEventListener("touchmove", (e) => {
-    if (!drag) return; drag.dx = e.touches[0].clientX - drag.x; if (Math.abs(drag.dx) < 8) return;
-    const fram = drag.dx < 0, i = fram ? vant : vant - 1; if (i < 0 || (fram && vant === sist())) return;
-    rord = true; bok.classList.add("dra");
-    const del = Math.min(1, Math.abs(drag.dx) / (bok.clientWidth * 0.95));
-    blad[i].style.visibility = ""; if (latt) { blad[i].style.display = ""; blad[i].style.zIndex = "999"; blad[i].style.willChange = "transform"; } lutning(blad[i], i, fram ? -180 * del : -180 + 180 * del);
+    if (!drag) return;
+    drag.px = drag.dx; drag.pt = drag.t; drag.dx = e.touches[0].clientX - drag.x; drag.t = performance.now();
+    if (drag.i === null) {
+      if (Math.abs(drag.dx) < 8) return;
+      const fram = drag.dx < 0, i = fram ? vant : vant - 1; if (i < 0 || (fram && vant === sist())) { drag = null; return; }
+      rord = true; drag.i = i; drag.fram = fram; const b = blad[i];
+      b.style.visibility = ""; b.style.transition = "none"; if (latt) lyft(b, i);
+    }
+    drag.del = Math.max(0, Math.min(1, (drag.fram ? -drag.dx : drag.dx) / (bok.clientWidth * 0.95)));
+    lutning(blad[drag.i], drag.i, vinkel(drag, drag.del));
   }, { passive: true });
-  const slapp = () => { if (!drag) return; const { dx } = drag; drag = null; bok.classList.remove("dra"); bok.offsetWidth; if (Math.abs(dx) > 48) ga(vant + (dx < 0 ? 1 : -1), true); lagg(); };
+  const slapp = () => {
+    const d = drag; drag = null; if (!d || d.i === null) return;
+    const b = blad[d.i], fart = (d.dx - d.px) / Math.max(8, d.t - d.pt), mot = d.fram ? -fart : fart;
+    const vand = d.del > 0.35 || (d.del > 0.04 && mot > 0.3);
+    // Bladet fortsätter från där fingret släppte det, på den tid som är kvar av vändningen, och bromsar in.
+    const kvar = vand ? 1 - d.del : d.del;
+    b.style.transition = ""; if (latt) { b.style.transitionDuration = Math.max(0.3, 1.05 * kvar) + "s"; b.style.transitionTimingFunction = "cubic-bezier(.25,.55,.3,1)"; }
+    b.offsetWidth;
+    if (vand) ga(vant + (d.fram ? 1 : -1), true); else { if (latt) lyft(b, d.i); lagg(); }
+  };
   bok.addEventListener("touchend", slapp); bok.addEventListener("touchcancel", slapp);
 
   /* ---- Hylla, bok eller lista ---- */
