@@ -282,3 +282,6 @@ h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
 @media (max-width:600px){.kakor{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;padding:20px 18px 18px}}
 @media (prefers-reduced-motion:reduce){.kakor{transform:none}}
 .kakval{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* Julbordet döljs efter jul (se JUL_SLUT i build.mjs) */
+.efterjul [data-jul]{display:none!important}
