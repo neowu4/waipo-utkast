@@ -261,6 +261,9 @@ h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
 /* Tätare rubrikrad ovanför boken på mobilen, så att mer av sidan får plats */
 @media (max-width:900px){.laser .menytopp{padding-top:80px}.laser .flikar{font-size:19px;gap:22px}.laser .flikar button{padding:6px 0}.laser .lage .veganval{padding:6px 0}.laser .lage .lank{padding:4px 0}.bokrum{padding-top:12px}.bok.rulla .sida .menyval{gap:14px}}
 /* Den lätta bläddringen på mobilen (?bok=vand): platt bok, bara bladen närmast syns och varje blad är ett eget lager */
-.bok.latt{transform-style:flat;perspective:1700px}
+.bok.latt{transform-style:flat;perspective:1150px}
 .bok.latt .kant{transform:none}
-.bok.latt .blad{transition-duration:.62s;transition-timing-function:cubic-bezier(.35,.1,.25,1);will-change:transform}
+.bok.latt .blad{transition-duration:1.05s;transition-timing-function:cubic-bezier(.45,.05,.22,1);will-change:transform}
+/* Sidan som vänds mörknar lite när den lyfts från papperet, som i verkligheten. Bara opacitet, så inget ritas om. */
+.bok.latt .blad::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;transform:translateZ(1px);background:linear-gradient(90deg,rgba(25,20,10,.06),rgba(25,20,10,.32));opacity:0;transition:opacity .5s ease-out;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bok.latt .blad.lyft::after{opacity:1;transition:opacity .35s ease-in}
