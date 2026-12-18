@@ -188,9 +188,9 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     const d = drag; drag = null; if (!d || d.i === null) return;
     const b = blad[d.i], fart = (d.dx - d.px) / Math.max(8, d.t - d.pt), mot = d.fram ? -fart : fart;
     const vand = d.del > 0.35 || (d.del > 0.04 && mot > 0.3);
-    // Bladet fortsätter från där fingret släppte det, på den tid som är kvar av vändningen, och bromsar in.
+    // Bladet fortsätter från där fingret släppte det och bromsar in mjukt. Även ett snabbt svep får minst 0,6 s, så att sidan hinner falla som papper.
     const kvar = vand ? 1 - d.del : d.del;
-    b.style.transition = ""; if (latt) { b.style.transitionDuration = Math.max(0.3, 1.05 * kvar) + "s"; b.style.transitionTimingFunction = "cubic-bezier(.25,.55,.3,1)"; }
+    b.style.transition = ""; if (latt) { b.style.transitionDuration = (vand ? 0.6 + 0.6 * kvar : Math.max(0.35, 0.7 * kvar)) + "s"; b.style.transitionTimingFunction = "cubic-bezier(.3,.25,.25,1)"; }
     b.offsetWidth;
     if (vand) ga(vant + (d.fram ? 1 : -1), true); else { if (latt) lyft(b, d.i); lagg(); }
   };
