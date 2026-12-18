@@ -266,3 +266,19 @@ h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
 .bok.latt .blad{transition-duration:1.05s;transition-timing-function:cubic-bezier(.45,.05,.22,1)}
 /* Framsidan får en egen (tom) vridning: Safari på iPhone blinkar annars ibland med sidor som har dold baksida. */
 .bok.latt .blad>.sida:not(.bak){transform:rotateY(0deg)}
+
+/* Frågan om cookies: ett litet kort nere till vänster, i sajtens svart och guld, som glider upp */
+.kakor{position:fixed;z-index:80;left:24px;bottom:24px;width:min(380px,calc(100vw - 48px));padding:24px 24px 22px;background:rgba(20,20,18,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(196,169,63,.28);border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.4);opacity:0;transform:translateY(24px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.kakor.syns{opacity:1;transform:none;pointer-events:auto}
+.kak-topp{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.kak-sigill{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--guld);border-radius:8px;color:var(--guld2);font-family:"Noto Serif SC",serif;font-size:11px;line-height:1.05;letter-spacing:.05em;writing-mode:vertical-rl}
+.kak-rubrik{margin:0;font-family:"Unica One",sans-serif;font-size:22px;letter-spacing:.04em;color:var(--vit)}
+.kak-text{margin:0 0 20px;color:#bdb8ad;font-size:14px;line-height:1.55}
+.kak-val{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kak-val button{padding:12px 16px;border-radius:999px;font:inherit;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.kak-ja{background:var(--guld);color:#14130f;border:1px solid var(--guld)}.kak-ja:hover{background:var(--guld2);border-color:var(--guld2)}
+.kak-nej{background:transparent;color:var(--vit);border:1px solid rgba(245,243,238,.3)}.kak-nej:hover{border-color:var(--vit)}
+.kak-val button:focus-visible{outline:2px solid var(--guld2);outline-offset:3px}
+@media (max-width:600px){.kakor{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:auto;padding:20px 18px 18px}}
+@media (prefers-reduced-motion:reduce){.kakor{transform:none}}
+.kakval{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}

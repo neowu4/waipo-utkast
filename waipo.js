@@ -64,3 +64,42 @@ if ($("[data-tider],[data-idag]")) fetch("https://api.thelocoapp.com/graphql", {
     for (const s of r.specialOpeningHours ?? []) { if (!s.dateRange) continue; const x = s.periods?.[0]; for (let d = new Date(s.dateRange.start.slice(0, 10) + "T12:00Z"), n = 0; d.toISOString().slice(0, 10) <= s.dateRange.end.slice(0, 10) && n < 60; d.setUTCDate(d.getUTCDate() + 1), n++) special[d.toISOString().slice(0, 10)] = x?.close ? [s.name, x.open.time, x.close.time] : [s.name]; }
     rita(vecka, special);
   }).catch(() => {});
+
+/* ---- Besöksstatistik och annonsmätning ----
+   Samma koder som gamla waipo.se: Google Tag Manager GTM-T63QZT och Facebook-pixeln 177061552841595.
+   De laddas bara om besökaren har sagt ja (GDPR). Svaret sparas i webbläsaren; "Cookies" i sidfoten frågar igen. */
+const MATNING = { gtm: "GTM-T63QZT", pixel: "177061552841595" }, KAKNYCKEL = "waipo-samtycke";
+const KT = {
+  sv: ["Cookies", "Vi vill se hur sajten används och mäta våra annonser på Google och Facebook. Du väljer, och kan ändra dig under Cookies längst ner.", "Tillåt", "Avböj"],
+  en: ["Cookies", "We'd like to see how the site is used and measure our ads on Google and Facebook. Your choice, and you can change it under Cookies at the bottom.", "Allow", "Decline"],
+  zh: ["Cookie", "我们希望了解网站的使用情况，并衡量我们在 Google 和 Facebook 上的广告效果。由您决定，之后可在页面底部的 Cookie 设置中更改。", "允许", "拒绝"],
+}[SPR];
+let matningLaddad = false, kaksvar = null;
+try { kaksvar = localStorage.getItem(KAKNYCKEL); } catch {}
+function laddaMatning() {
+  if (matningLaddad) return; matningLaddad = true;
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtm.js?id=" + MATNING.gtm; document.head.append(g);
+  const f = (window.fbq = function () { f.callMethod ? f.callMethod.apply(f, arguments) : f.queue.push(arguments); });
+  if (!window._fbq) window._fbq = f; f.push = f; f.loaded = true; f.version = "2.0"; f.queue = [];
+  const p = document.createElement("script"); p.async = true; p.src = "https://connect.facebook.net/en_US/fbevents.js"; document.head.append(p);
+  f("init", MATNING.pixel); f("track", "PageView");
+}
+function fragaOmKakor() {
+  if ($(".kakor")) return;
+  const ruta = document.createElement("div"); ruta.className = "kakor"; ruta.setAttribute("role", "dialog"); ruta.setAttribute("aria-labelledby", "kak-rubrik");
+  ruta.innerHTML = `<div class="kak-topp"><span class="kak-sigill" lang="zh" aria-hidden="true">外婆</span><p class="kak-rubrik" id="kak-rubrik"></p></div><p class="kak-text"></p><div class="kak-val"><button type="button" class="kak-nej"></button><button type="button" class="kak-ja"></button></div>`;
+  $(".kak-rubrik", ruta).textContent = KT[0]; $(".kak-text", ruta).textContent = KT[1]; $(".kak-ja", ruta).textContent = KT[2]; $(".kak-nej", ruta).textContent = KT[3];
+  const svara = (ja) => {
+    try { localStorage.setItem(KAKNYCKEL, ja ? "ja" : "nej"); } catch {}
+    ruta.classList.remove("syns"); setTimeout(() => ruta.remove(), 400);
+    if (ja) laddaMatning(); else if (matningLaddad) location.reload();
+  };
+  $(".kak-ja", ruta).onclick = () => svara(true); $(".kak-nej", ruta).onclick = () => svara(false);
+  document.body.append(ruta);
+  // Rutan glider upp en stund efter att sidan visats, så att den inte är det första man ser.
+  setTimeout(() => ruta.classList.add("syns"), kaksvar === null ? 900 : 30);
+}
+if (kaksvar === "ja") laddaMatning(); else if (kaksvar !== "nej") fragaOmKakor();
+$$("[data-kakor]").forEach((b) => (b.onclick = () => { kaksvar = "visad"; fragaOmKakor(); }));

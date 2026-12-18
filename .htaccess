@@ -7,16 +7,16 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # waipo.se -> www.waipo.se. 302, inte 301: en webbläsare minns en 301 för alltid, och får www
-  # inget certifikat från Loopia blir besökarna strandade där. Gör om till 301 först när
-  # https på www är kontrollerat utifrån (se Pong-checklistan).
+  # waipo.se -> www.waipo.se. Loopias certifikat för www kontrollerades utifrån 2026-12-18.
+  # 302, inte 301, som på Pong-sajterna: en webbläsare minns en 301 för alltid.
   RewriteCond %{HTTP_HOST} ^waipo\.se$ [NC]
   RewriteRule ^ https://www.waipo.se%{REQUEST_URI} [R=302,L]
 
   # Adresserna från den gamla sajten (Gastrogate), som finns i Google, på Tripadvisor och i gamla länkar.
   RewriteRule ^lunch-1/?$ /meny/#lunch [R=301,NE,L]
   RewriteRule ^kvallsmeny-2/?$ /meny/#kvall [R=301,NE,L]
-  RewriteRule ^yum-cha-2/?$ /meny/#yumcha [R=301,NE,L]
+  RewriteRule ^yum-cha(-2)?/?$ /meny/#yumcha [R=301,NE,L]
+  RewriteRule ^lunch/?$ /meny/#lunch [R=301,NE,L]
   RewriteRule ^dryckesmeny/?$ /meny/#dryck [R=301,NE,L]
   RewriteRule ^boka-bord/?$ /boka/ [R=301,L]
   RewriteRule ^about-waipo/?$ /en/ [R=301,L]

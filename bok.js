@@ -72,9 +72,9 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     const vw = document.documentElement.clientWidth, hojd = innerHeight, andel = behall && blad.length ? vant / blad.length : 0;
     enkel = vw <= 1180;
     const mobil = enkel && (vw <= 900 || matchMedia("(pointer:coarse)").matches);
-    // Två sätt att bläddra på mobilen, för att jämföra: svep i sidled (standard) eller ?bok=vand, där sidan vänds
-    // som i en bok men lätt: bara de närmaste sidorna finns, och ingenting ritas om medan sidan vänds.
-    latt = mobil && new URLSearchParams(location.search).get("bok") === "vand";
+    // På mobilen vänds sidan som i en bok, men lätt: bara de närmaste sidorna finns, och ingenting ritas om medan
+    // sidan vänds. ?bok=svep ger i stället sidorna på rad som man sveper mellan.
+    latt = mobil && new URLSearchParams(location.search).get("bok") !== "svep";
     rulla = mobil && !latt;
     // På mobilen ska hela sidan och knapparna under den synas utan att man skrollar.
     const ledigt = hojd - (rum.getBoundingClientRect().top + scrollY) - 92;
