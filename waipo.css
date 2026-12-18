@@ -111,7 +111,7 @@ p{text-wrap:pretty}ul,ol{list-style:none;padding:0}figure{margin:0}
 .kant.h{left:50%}.kant.h::after{left:calc(100% - 14px)}.kant.v{right:50%}.kant.v::after{right:calc(100% - 14px)}
 .bok.stangd .kant,.bok.slut .kant.h{opacity:0}.bok.stangd .kant.v{transition-delay:.1s}.bok:not(.stangd) .kant.v{transition-delay:.5s}
 .blad{position:absolute;top:0;left:50%;width:var(--bw);height:100%;transform-origin:0 50%;transform-style:preserve-3d;transition:transform .95s cubic-bezier(.42,.08,.25,1)}
-.sida{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#1d1a14;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .6' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .36 0 0 0 0 .22 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E") #f6f3eb}
+.sida{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;color:#1d1a14;background:url("img/papper.webp") 0 0/220px #f6f3eb}
 .sida.bak{transform:rotateY(180deg)}
 .sida:not(.parm)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(20,18,12,.34),rgba(20,18,12,.08) 5%,transparent 15%)}
 .sida.bak:not(.parm)::after{background:linear-gradient(270deg,rgba(20,18,12,.34),rgba(20,18,12,.08) 5%,transparent 15%)}
@@ -260,3 +260,7 @@ h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
 @media (max-width:900px){.bokrum{padding-bottom:12px}}
 /* Tätare rubrikrad ovanför boken på mobilen, så att mer av sidan får plats */
 @media (max-width:900px){.laser .menytopp{padding-top:80px}.laser .flikar{font-size:19px;gap:22px}.laser .flikar button{padding:6px 0}.laser .lage .veganval{padding:6px 0}.laser .lage .lank{padding:4px 0}.bokrum{padding-top:12px}.bok.rulla .sida .menyval{gap:14px}}
+/* Den lätta bläddringen på mobilen (?bok=vand): platt bok, bara bladen närmast syns och varje blad är ett eget lager */
+.bok.latt{transform-style:flat;perspective:1700px}
+.bok.latt .kant{transform:none}
+.bok.latt .blad{transition-duration:.62s;transition-timing-function:cubic-bezier(.35,.1,.25,1);will-change:transform}

@@ -6,7 +6,7 @@ const ny = (tag, klass = "", ...barn) => { const e = document.createElement(tag)
 function startaMeny() {
   const rum = $("[data-bok]"), bok = $(".bok"), lista = $("[data-lista-vy]"), flikar = $$("[role=tab]"), vegan = $("[data-vegan-val]"), lage = $("[data-lage]");
   const namn = Object.fromEntries(flikar.map((f) => [f.getAttribute("aria-controls"), f.textContent]));
-  let sidor = [], blad = [], vant = 0, enkel = false, rulla = false, spar = null, mal = null, somBok = false, rord = false, kap = flikar[0].getAttribute("aria-controls");
+  let sidor = [], blad = [], vant = 0, enkel = false, rulla = false, latt = false, spar = null, mal = null, somBok = false, rord = false, kap = flikar[0].getAttribute("aria-controls");
   const T = { sv: ["Som bok", "Som lista", (a, b) => `Sida ${a} av ${b}`], en: ["As a book", "As a list", (a, b) => `Page ${a} of ${b}`], zh: ["书本显示", "列表显示", (a, b) => `第 ${a} 页，共 ${b} 页`] }[document.documentElement.lang.slice(0, 2)];
 
   /* ---- Sidorna i den bok som är öppen ---- */
@@ -71,7 +71,11 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
   function bygg(behall) {
     const vw = document.documentElement.clientWidth, hojd = innerHeight, andel = behall && blad.length ? vant / blad.length : 0;
     enkel = vw <= 1180;
-    rulla = enkel && (vw <= 900 || matchMedia("(pointer:coarse)").matches);
+    const mobil = enkel && (vw <= 900 || matchMedia("(pointer:coarse)").matches);
+    // Två sätt att bläddra på mobilen, för att jämföra: svep i sidled (standard) eller ?bok=vand, där sidan vänds
+    // som i en bok men lätt: bara de närmaste sidorna finns, och ingenting ritas om medan sidan vänds.
+    latt = mobil && new URLSearchParams(location.search).get("bok") === "vand";
+    rulla = mobil && !latt;
     // På mobilen ska hela sidan och knapparna under den synas utan att man skrollar.
     const ledigt = hojd - (rum.getBoundingClientRect().top + scrollY) - 92;
     // Uppslagen har ett fast format, som en tryckt meny, och skalas till fönstret. Då ser de likadana ut på alla datorer.
@@ -80,7 +84,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     const skala = enkel ? 1 : Math.max(0.84, Math.min((hojd - 226) / bh, (vw - 274) / 2 / bw, 1.25));
     bok.style.zoom = skala;
     rum.style.setProperty("--bw", bw + "px"); rum.style.setProperty("--bh", bh + "px");
-    bok.className = `bok stilla o-${kap}${enkel ? " enkel" : ""}`;
+    bok.className = `bok stilla o-${kap}${enkel ? " enkel" : ""}${latt ? " latt" : ""}`;
     const kanter = [ny("div", "kant v"), ny("div", "kant h")]; bok.replaceChildren(...kanter);
     const inre = fyll();
     const fram = ny("div", "sida parm", $("#omslag-" + kap).content.cloneNode(true)), baksida = ny("div", "sida parm", $("#omslag-" + kap).content.cloneNode(true));
@@ -114,7 +118,9 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
   /* ---- Bläddra ---- */
   const sist = () => blad.length - (enkel ? 1 : 0);
   const synliga = () => enkel ? [sidor[vant]] : [sidor[vant * 2 - 1], sidor[vant * 2]].filter(Boolean);
-  const lutning = (b, i, v) => { b.style.transform = `translateZ(${(i < vant ? i : blad.length - i) * 0.4}px) rotateY(${v}deg)`; };
+  const lutning = (b, i, v) => { b.style.transform = latt ? `rotateY(${v}deg)` : `translateZ(${(i < vant ? i : blad.length - i) * 0.4}px) rotateY(${v}deg)`; };
+  // Den lätta boken ligger platt, så ordningen mellan bladen sätts med z-index. Bladet som vänds ligger överst tills det landat.
+  const lager = (i) => String(i < vant ? i + 1 : blad.length - i + 1);
 
   function lagg(fran = vant) {
     if (rulla) {
@@ -127,7 +133,8 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
       const tur = vant > fran ? i - fran : fran - 1 - i;
       b.style.transitionDelay = flyttas && hopp > 1 ? `${tur * Math.min(70, 420 / hopp)}ms` : "0ms";
       lutning(b, i, i < vant ? -180 : 0);
-      b.style.visibility = flyttas || Math.abs(i - vant) < 3 ? "" : "hidden";
+      if (latt) { b.style.display = flyttas || Math.abs(i - vant) < 2 ? "" : "none"; b.style.zIndex = flyttas ? "999" : lager(i); b.ontransitionend = () => { b.style.zIndex = lager(i); if (Math.abs(i - vant) > 1) b.style.display = "none"; }; }
+      else b.style.visibility = flyttas || Math.abs(i - vant) < 3 ? "" : "hidden";
     });
     markera();
   }
@@ -155,7 +162,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     const fram = drag.dx < 0, i = fram ? vant : vant - 1; if (i < 0 || (fram && vant === sist())) return;
     rord = true; bok.classList.add("dra");
     const del = Math.min(1, Math.abs(drag.dx) / (bok.clientWidth * 0.95));
-    blad[i].style.visibility = ""; lutning(blad[i], i, fram ? -180 * del : -180 + 180 * del);
+    blad[i].style.visibility = ""; if (latt) { blad[i].style.display = ""; blad[i].style.zIndex = "999"; } lutning(blad[i], i, fram ? -180 * del : -180 + 180 * del);
   }, { passive: true });
   const slapp = () => { if (!drag) return; const { dx } = drag; drag = null; bok.classList.remove("dra"); bok.offsetWidth; if (Math.abs(dx) > 48) ga(vant + (dx < 0 ? 1 : -1), true); lagg(); };
   bok.addEventListener("touchend", slapp); bok.addEventListener("touchcancel", slapp);
@@ -198,7 +205,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     f.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const n = flikar[(i + d + flikar.length) % flikar.length]; n.click(); n.focus(); } };
   });
   addEventListener("popstate", tillAdress);
-  tillHylla.onclick = () => { vy = "hylla"; ateranvand(location.pathname); };
+  tillHylla.onclick = () => { vy = "hylla"; ateranvand(location.pathname + location.search); };
   vegan.onchange = () => { visa(vy); if (somBok) slaUpp(80); };
   lage.hidden = false; lage.onclick = () => { if (vy === "lista") { visa("bok"); slaUpp(350); } else visa("lista"); };
 
