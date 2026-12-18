@@ -263,7 +263,6 @@ h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
 /* Den lätta bläddringen på mobilen (?bok=vand): platt bok, bara bladen närmast syns och varje blad är ett eget lager */
 .bok.latt{transform-style:flat;perspective:1150px}
 .bok.latt .kant{transform:none}
-.bok.latt .blad{transition-duration:1.05s;transition-timing-function:cubic-bezier(.45,.05,.22,1);will-change:transform}
-/* Sidan som vänds mörknar lite när den lyfts från papperet, som i verkligheten. Bara opacitet, så inget ritas om. */
-.bok.latt .blad::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;transform:translateZ(1px);background:linear-gradient(90deg,rgba(25,20,10,.06),rgba(25,20,10,.32));opacity:0;transition:opacity .5s ease-out;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bok.latt .blad.lyft::after{opacity:1;transition:opacity .35s ease-in}
+.bok.latt .blad{transition-duration:1.05s;transition-timing-function:cubic-bezier(.45,.05,.22,1)}
+/* Framsidan får en egen (tom) vridning: Safari på iPhone blinkar annars ibland med sidor som har dold baksida. */
+.bok.latt .blad>.sida:not(.bak){transform:rotateY(0deg)}

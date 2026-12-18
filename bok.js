@@ -134,10 +134,12 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
       b.style.transitionDelay = flyttas && hopp > 1 ? `${tur * Math.min(70, 420 / hopp)}ms` : "0ms";
       lutning(b, i, i < vant ? -180 : 0);
       if (latt) {
-        b.style.display = flyttas || Math.abs(i - vant) < 2 ? "" : "none"; b.style.zIndex = flyttas ? "999" : lager(i);
-        // Skuggan kommer medan sidan lyfts och går bort innan den landar.
-        if (flyttas) { b.classList.add("lyft"); setTimeout(() => b.classList.remove("lyft"), 520); } else b.classList.remove("lyft");
-        b.ontransitionend = (e) => { if (e.target !== b || e.propertyName !== "transform") return; b.style.zIndex = lager(i); if (Math.abs(i - vant) > 1) b.style.display = "none"; };
+        // Två blad åt varje håll finns färdigritade, så att nästa sida aldrig behöver ritas just när den ska visas.
+        const nara = Math.abs(i - vant);
+        b.style.display = flyttas || nara < 3 ? "" : "none"; b.style.zIndex = flyttas ? "999" : lager(i);
+        b.style.willChange = flyttas || nara < 2 ? "transform" : "";
+        if (nara < 4) $$("img", b).forEach((x) => x.decode?.().catch(() => {}));
+        b.ontransitionend = (e) => { if (e.target !== b || e.propertyName !== "transform") return; b.style.zIndex = lager(i); if (Math.abs(i - vant) > 2) b.style.display = "none"; };
       }
       else b.style.visibility = flyttas || Math.abs(i - vant) < 3 ? "" : "hidden";
     });
@@ -167,7 +169,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     const fram = drag.dx < 0, i = fram ? vant : vant - 1; if (i < 0 || (fram && vant === sist())) return;
     rord = true; bok.classList.add("dra");
     const del = Math.min(1, Math.abs(drag.dx) / (bok.clientWidth * 0.95));
-    blad[i].style.visibility = ""; if (latt) { blad[i].style.display = ""; blad[i].style.zIndex = "999"; blad[i].classList.add("lyft"); } lutning(blad[i], i, fram ? -180 * del : -180 + 180 * del);
+    blad[i].style.visibility = ""; if (latt) { blad[i].style.display = ""; blad[i].style.zIndex = "999"; blad[i].style.willChange = "transform"; } lutning(blad[i], i, fram ? -180 * del : -180 + 180 * del);
   }, { passive: true });
   const slapp = () => { if (!drag) return; const { dx } = drag; drag = null; bok.classList.remove("dra"); bok.offsetWidth; if (Math.abs(dx) > 48) ga(vant + (dx < 0 ? 1 : -1), true); lagg(); };
   bok.addEventListener("touchend", slapp); bok.addEventListener("touchcancel", slapp);
