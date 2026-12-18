@@ -1,0 +1,39 @@
+# Loopias webbhotell för www.waipo.se (Pong AB:s konto, som Pong-sajterna). Kopieras till public/ av build.mjs.
+# Bara regler som Loopia tar emot: en okänd rad gör att alla adresser svarar 500
+# (Loopia tillåter inte AddOutputFilterByType, Options eller DirectorySlash).
+AddDefaultCharset UTF-8
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # waipo.se -> www.waipo.se. 302, inte 301: en webbläsare minns en 301 för alltid, och får www
+  # inget certifikat från Loopia blir besökarna strandade där. Gör om till 301 först när
+  # https på www är kontrollerat utifrån (se Pong-checklistan).
+  RewriteCond %{HTTP_HOST} ^waipo\.se$ [NC]
+  RewriteRule ^ https://www.waipo.se%{REQUEST_URI} [R=302,L]
+
+  # Adresserna från den gamla sajten (Gastrogate), som finns i Google, på Tripadvisor och i gamla länkar.
+  RewriteRule ^lunch-1/?$ /meny/#lunch [R=301,NE,L]
+  RewriteRule ^kvallsmeny-2/?$ /meny/#kvall [R=301,NE,L]
+  RewriteRule ^yum-cha-2/?$ /meny/#yumcha [R=301,NE,L]
+  RewriteRule ^dryckesmeny/?$ /meny/#dryck [R=301,NE,L]
+  RewriteRule ^boka-bord/?$ /boka/ [R=301,L]
+  RewriteRule ^about-waipo/?$ /en/ [R=301,L]
+  RewriteRule ^(page/99|recensioner|hem|start)/?$ / [R=301,L]
+  RewriteRule ^restpics/.*\.pdf$ /en/meny/#kvall [R=301,NE,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Bilder och typsnitt byter inte innehåll under samma namn särskilt ofta: en dag räcker.
+  <FilesMatch "\.(jpg|jpeg|png|webp|svg|ico|woff2?)$">
+    Header set Cache-Control "public, max-age=86400"
+  </FilesMatch>
+  # css och js har versionsnummer i adressen (?v=...), sidorna kollar alltid efter en nyare version.
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

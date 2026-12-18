@@ -6,7 +6,7 @@ const ny = (tag, klass = "", ...barn) => { const e = document.createElement(tag)
 function startaMeny() {
   const rum = $("[data-bok]"), bok = $(".bok"), lista = $("[data-lista-vy]"), flikar = $$("[role=tab]"), vegan = $("[data-vegan-val]"), lage = $("[data-lage]");
   const namn = Object.fromEntries(flikar.map((f) => [f.getAttribute("aria-controls"), f.textContent]));
-  let sidor = [], blad = [], vant = 0, enkel = false, somBok = false, rord = false, kap = flikar[0].getAttribute("aria-controls");
+  let sidor = [], blad = [], vant = 0, enkel = false, rulla = false, spar = null, mal = null, somBok = false, rord = false, kap = flikar[0].getAttribute("aria-controls");
   const T = { sv: ["Som bok", "Som lista", (a, b) => `Sida ${a} av ${b}`], en: ["As a book", "As a list", (a, b) => `Page ${a} of ${b}`], zh: ["书本显示", "列表显示", (a, b) => `第 ${a} 页，共 ${b} 页`] }[document.documentElement.lang.slice(0, 2)];
 
   /* ---- Sidorna i den bok som är öppen ---- */
@@ -71,9 +71,12 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
   function bygg(behall) {
     const vw = document.documentElement.clientWidth, hojd = innerHeight, andel = behall && blad.length ? vant / blad.length : 0;
     enkel = vw <= 1180;
+    rulla = enkel && (vw <= 900 || matchMedia("(pointer:coarse)").matches);
+    // På mobilen ska hela sidan och knapparna under den synas utan att man skrollar.
+    const ledigt = hojd - (rum.getBoundingClientRect().top + scrollY) - 92;
     // Uppslagen har ett fast format, som en tryckt meny, och skalas till fönstret. Då ser de likadana ut på alla datorer.
     // På mindre skärmar visas en sida i taget och texten får flöda efter skärmen.
-    const bh = enkel ? Math.round(Math.max(480, Math.min(hojd - 222, 760))) : 676, bw = enkel ? Math.min(vw - 48, 540) : 540;
+    const bh = rulla ? Math.round(Math.max(460, Math.min(ledigt, 760))) : enkel ? Math.round(Math.max(480, Math.min(hojd - 222, 760))) : 676, bw = enkel ? Math.min(vw - 48, 540) : 540;
     const skala = enkel ? 1 : Math.max(0.84, Math.min((hojd - 226) / bh, (vw - 274) / 2 / bw, 1.25));
     bok.style.zoom = skala;
     rum.style.setProperty("--bw", bw + "px"); rum.style.setProperty("--bh", bh + "px");
@@ -87,6 +90,19 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
     sidor = [fram, ...inre, baksida]; fram.onclick = () => ga(1, true);
     const tecken = document.getElementById(kap).dataset.tecken;
     sidor.forEach((s, i) => { if (s.matches(".parm,.platt,.slutsida")) return; const m = ny("span", "marg", tecken); m.lang = "zh"; m.ariaHidden = "true"; s.append(m, ny("span", "nr", String(i))); });
+    // På mobilen bläddrar man genom att svepa i sidled, som i en bildkarusell. Webbläsaren sköter rörelsen själv,
+    // så den följer fingret utan att hacka, och bilderna ritas inte om i 3D medan sidan vänds.
+    if (rulla) {
+      bok.classList.add("rulla"); kanter[0].remove();
+      spar = ny("div", "spar", ...sidor); bok.append(spar); blad = sidor;
+      vant = behall ? Math.min(Math.round(andel * blad.length), sist()) : 0; mal = null;
+      spar.scrollLeft = vant * spar.clientWidth;
+      spar.addEventListener("scroll", () => { const n = Math.round(spar.scrollLeft / spar.clientWidth); if (mal !== null) { if (n === mal) mal = null; return; } if (n !== vant) { vant = n; markera(); } }, { passive: true });
+      spar.addEventListener("touchstart", () => { rord = true; mal = null; }, { passive: true });
+      markera(); requestAnimationFrame(() => bok.classList.remove("stilla"));
+      return;
+    }
+    spar = null;
     blad = [];
     if (enkel) blad = sidor.map((s) => ny("div", "blad", s, ny("div", "sida bak")));
     else for (let i = 0; i < sidor.length; i += 2) { sidor[i + 1].classList.add("bak"); blad.push(ny("div", "blad", sidor[i], sidor[i + 1])); }
@@ -101,6 +117,10 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
   const lutning = (b, i, v) => { b.style.transform = `translateZ(${(i < vant ? i : blad.length - i) * 0.4}px) rotateY(${v}deg)`; };
 
   function lagg(fran = vant) {
+    if (rulla) {
+      if (fran !== vant) { mal = vant; spar.scrollTo({ left: vant * spar.clientWidth, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
+      return markera();
+    }
     const hopp = Math.abs(vant - fran);
     blad.forEach((b, i) => {
       const flyttas = i >= Math.min(vant, fran) && i < Math.max(vant, fran);
@@ -109,12 +129,15 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
       lutning(b, i, i < vant ? -180 : 0);
       b.style.visibility = flyttas || Math.abs(i - vant) < 3 ? "" : "hidden";
     });
+    markera();
+  }
+  function markera() {
     const syns = synliga();
     sidor.forEach((s) => { s.inert = !syns.includes(s); });
     bok.classList.toggle("stangd", vant === 0); bok.classList.toggle("slut", !enkel && vant === blad.length);
     $("[data-bak]").disabled = vant === 0; $("[data-fram]").disabled = vant === sist();
     bok.style.setProperty("--tjock", "6px");
-    $(".kant.v").style.setProperty("--tjock", 2 + Math.round((8 * vant) / blad.length) + "px"); $(".kant.h").style.setProperty("--tjock", 2 + Math.round((8 * (blad.length - vant)) / blad.length) + "px");
+    if (!rulla) $(".kant.v").style.setProperty("--tjock", 2 + Math.round((8 * vant) / blad.length) + "px"); $(".kant.h").style.setProperty("--tjock", 2 + Math.round((8 * (blad.length - vant)) / blad.length) + "px");
     const nr = syns.map((s) => sidor.indexOf(s)).filter((n) => n > 0 && n < sidor.length - 1);
     $(".sidnr").textContent = nr.length ? T[2](nr.join("–"), sidor.length - 2) : namn[kap];
   }
@@ -126,7 +149,7 @@ const duka = (...fore) => mall && [1, 0.88, 0.76].some((d) => {
 
   // På pekskärm följer bladet fingret.
   let drag = null;
-  bok.addEventListener("touchstart", (e) => { if (e.touches.length === 1) drag = { x: e.touches[0].clientX, dx: 0 }; }, { passive: true });
+  bok.addEventListener("touchstart", (e) => { if (!rulla && e.touches.length === 1) drag = { x: e.touches[0].clientX, dx: 0 }; }, { passive: true });
   bok.addEventListener("touchmove", (e) => {
     if (!drag) return; drag.dx = e.touches[0].clientX - drag.x; if (Math.abs(drag.dx) < 8) return;
     const fram = drag.dx < 0, i = fram ? vant : vant - 1; if (i < 0 || (fram && vant === sist())) return;

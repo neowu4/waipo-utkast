@@ -247,3 +247,16 @@ h2{font-size:clamp(38px,4.9vw,74px);line-height:1.02}
 /* Riktigt små telefoner */
 @media (max-width:380px){.sida .rad h4{font-size:18px;min-width:0;overflow-wrap:anywhere}.sida .rad span{font-size:15px}.sida .rad::before{min-width:8px;margin:0 5px}.sida li p{font-size:14px}.sida .menyval{gap:18px}.sida .menyval p{font-size:15px;line-height:1.35}.sida .menyval div+div{padding-top:18px}.inne{inset:26px 22px 30px}.start .hemma .lodratt{display:none}h2{font-size:34px}}
 @media (max-width:900px){h1{font-size:min(12.2vw,76px);line-height:1}.lage{gap:2px 16px;font-size:15px}.lage .veganval{gap:8px}}
+
+/* Felsidan */
+.saknas{min-height:80vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:150px var(--sida) 80px}.saknas p{max-width:34em;color:#d3cfc6}.saknas .knapp{margin-right:22px}.saknas .lank{margin-right:18px}
+
+/* Menyboken på mobilen: sidorna ligger på rad och sveps i sidled (bok.js, "rulla"), utan 3D-vändning */
+.bok.rulla{width:var(--bw);transform:none}
+.bok.rulla .spar{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.bok.rulla .spar::-webkit-scrollbar{display:none}
+.bok.rulla .sida{position:relative;inset:auto;flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;backface-visibility:visible;-webkit-backface-visibility:visible}
+.bok.rulla .sida.parm{background:var(--lack)}
+@media (max-width:900px){.bokrum{padding-bottom:12px}}
+/* Tätare rubrikrad ovanför boken på mobilen, så att mer av sidan får plats */
+@media (max-width:900px){.laser .menytopp{padding-top:80px}.laser .flikar{font-size:19px;gap:22px}.laser .flikar button{padding:6px 0}.laser .lage .veganval{padding:6px 0}.laser .lage .lank{padding:4px 0}.bokrum{padding-top:12px}.bok.rulla .sida .menyval{gap:14px}}
